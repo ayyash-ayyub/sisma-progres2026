@@ -39,6 +39,7 @@ const STATUS_META = {
 
 const FEATURE_PROGRESS_WEIGHT = {
   selesai: 1,
+  lebih_80: 0.8,
   sedang: 0.5,
   lewat_batas: 0.5,
   belum_mulai: 0
