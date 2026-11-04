@@ -1,4 +1,10 @@
 const STATUS_META = {
+  bispro_tidak_lengkap: {
+    label: 'Bispro Tidak Lengkap/Belum Ada',
+    dot: 'bg-red-600',
+    badge: 'bg-white text-red-600 border-2 border-black font-bold',
+    order: -1
+  },
   selesai: {
     label: 'Selesai',
     dot: 'bg-black',
@@ -71,6 +77,7 @@ function todayIso() {
 }
 
 function calcModuleProgress(mod) {
+  if (mod.status === 'bispro_tidak_lengkap') return 0;
   const features = mod.features || [];
   const fromFeatures = features.length
     ? Math.round((features.reduce((total, f) => total + featureWeight(f.status), 0) / features.length) * 100)
@@ -79,10 +86,12 @@ function calcModuleProgress(mod) {
   return minForStatus !== undefined ? Math.max(fromFeatures, minForStatus) : fromFeatures;
 }
 
+// Modul dengan bisnis proses belum lengkap/ada dikeluarkan dari rata-rata progres keseluruhan
 function calcProgress(modules) {
-  if (!modules.length) return 0;
-  const sum = modules.reduce((total, m) => total + calcModuleProgress(m), 0);
-  return Math.round(sum / modules.length);
+  const counted = modules.filter(m => m.status !== 'bispro_tidak_lengkap');
+  if (!counted.length) return 0;
+  const sum = counted.reduce((total, m) => total + calcModuleProgress(m), 0);
+  return Math.round(sum / counted.length);
 }
 
 function uid(prefix = 'm') {
