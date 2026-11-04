@@ -64,6 +64,15 @@ function renderGrid() {
   });
 }
 
+// Label singkat khusus laman publik; admin.html & summary.html tetap pakai label penuh dari shared.js
+const PUBLIC_STATUS_LABEL = {
+  bispro_tidak_lengkap: 'Bispro Belum Siap'
+};
+
+function publicStatusLabel(status) {
+  return PUBLIC_STATUS_LABEL[status] || statusMeta(status).label;
+}
+
 function cardHtml(m) {
   const meta = statusMeta(m.status);
   const progress = calcModuleProgress(m);
@@ -73,7 +82,7 @@ function cardHtml(m) {
     <div data-module-id="${m.id}" class="bg-white border-2 border-black p-5 cursor-pointer hover:bg-stone-50 transition-colors">
       <div class="flex items-start justify-between gap-2 mb-3">
         <h3 class="font-display font-600 text-base text-black">${escapeHtml(m.name)}</h3>
-        <span class="font-mono text-[11px] px-2 py-1 ${meta.badge} shrink-0">${meta.label}</span>
+        <span class="font-mono text-[11px] px-2 py-1 ${meta.badge} shrink-0">${publicStatusLabel(m.status)}</span>
       </div>
       <p class="text-xs text-slate-500 font-mono mb-3">${featureCount} fitur</p>
       <div class="relative h-2 border border-black bg-white overflow-hidden mb-1.5">
@@ -94,7 +103,7 @@ function openModal(id) {
   document.getElementById('modalTitle').textContent = m.name;
 
   const badge = document.getElementById('modalBadge');
-  badge.textContent = meta.label;
+  badge.textContent = publicStatusLabel(m.status);
   badge.className = `font-mono text-[11px] px-2 py-1 ${meta.badge}`;
 
   document.getElementById('modalDue').textContent = `Target: ${formatDate(m.dueDate)}`;
