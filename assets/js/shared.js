@@ -3,6 +3,12 @@ const STATUS_META = {
     label: 'Selesai',
     dot: 'bg-black',
     badge: 'bg-black text-white border-2 border-black',
+    order: 4
+  },
+  lebih_80: {
+    label: '>80%',
+    dot: 'bg-green-500',
+    badge: 'bg-white text-green-700 border-2 border-black font-bold',
     order: 3
   },
   sedang: {
@@ -32,6 +38,12 @@ const FEATURE_PROGRESS_WEIGHT = {
   belum_mulai: 0
 };
 
+// Status manual untuk modul: progres dipaksa minimal 80% (bukan dihitung dari fitur)
+const MODULE_STATUS_MIN_PROGRESS = {
+  selesai: 100,
+  lebih_80: 80
+};
+
 function statusMeta(status) {
   return STATUS_META[status] || STATUS_META.belum_mulai;
 }
@@ -59,11 +71,12 @@ function todayIso() {
 }
 
 function calcModuleProgress(mod) {
-  if (mod.status === 'selesai') return 100;
   const features = mod.features || [];
-  if (!features.length) return 0;
-  const sum = features.reduce((total, f) => total + featureWeight(f.status), 0);
-  return Math.round((sum / features.length) * 100);
+  const fromFeatures = features.length
+    ? Math.round((features.reduce((total, f) => total + featureWeight(f.status), 0) / features.length) * 100)
+    : 0;
+  const minForStatus = MODULE_STATUS_MIN_PROGRESS[mod.status];
+  return minForStatus !== undefined ? Math.max(fromFeatures, minForStatus) : fromFeatures;
 }
 
 function calcProgress(modules) {
