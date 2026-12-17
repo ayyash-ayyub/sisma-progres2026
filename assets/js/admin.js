@@ -20,7 +20,7 @@ async function loadData() {
   try {
     draft = await fetchAllData();
   } catch (e) {
-    draft = { meta: { project: 'SISMA', startDate: todayIso(), deadline: '2026-12-20', lastUpdated: todayIso() }, modules: [] };
+    draft = { meta: { project: 'SISMA', startDate: todayIso(), deadline: '2026-12-31', lastUpdated: todayIso() }, modules: [] };
   }
   renderMeta();
   renderModules();

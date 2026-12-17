@@ -30,6 +30,7 @@ function renderHero(meta, modules) {
   const daysLeft = Math.max(0, daysBetween(today, meta.deadline));
   document.getElementById('daysLeft').textContent = daysLeft;
   document.getElementById('deadlineText').textContent = formatDate(meta.deadline);
+  document.getElementById('daysLeftDeadlineText').textContent = formatDate(meta.deadline);
   document.getElementById('progressPct').textContent = calcProgress(modules) + '%';
   document.getElementById('lastUpdated').textContent = formatDate(meta.lastUpdated);
   document.getElementById('startLabel').textContent = formatDate(meta.startDate);
