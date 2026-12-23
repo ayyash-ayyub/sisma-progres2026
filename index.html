@@ -24,6 +24,12 @@
       <p class="text-slate-600 mt-1 text-sm sm:text-base">Progres modul menuju batas akhir <span id="deadlineText" class="font-mono text-black"></span></p>
     </header>
 
+    <!-- Year tabs -->
+    <div class="flex flex-wrap items-center gap-2 mb-6">
+      <span class="text-xs font-mono uppercase tracking-widest text-slate-500 mr-1">Tahun</span>
+      <div id="yearTabBar" class="flex flex-wrap gap-2"></div>
+    </div>
+
     <!-- Hero: countdown + progress -->
     <section class="bg-white border-2 border-black p-6 sm:p-8 mb-10">
       <div class="flex flex-wrap items-end justify-between gap-6 mb-6">
@@ -86,8 +92,7 @@
 
     <p id="emptyState" class="hidden text-center text-slate-500 text-sm py-10">Tidak ada modul dengan status ini.</p>
 
-    <footer class="mt-14 pt-6 border-t-2 border-black flex flex-wrap justify-between gap-2 text-xs text-slate-500">
-      <span>Terakhir diperbarui: <span id="lastUpdated" class="font-mono"></span></span>
+    <footer class="mt-14 pt-6 border-t-2 border-black flex flex-wrap justify-end gap-2 text-xs text-slate-500">
       <span>Copyright (C) sahabat Vikram 2026</span>
     </footer>
   </div>

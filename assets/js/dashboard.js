@@ -1,16 +1,22 @@
 import { subscribeToData } from './data-service.js';
 
 let currentFilter = 'semua';
+let currentYear = null;
+let allProjects = [];
 let allModules = [];
 let bound = false;
 
 function init() {
   subscribeToData(
-    ({ meta, modules }) => {
+    ({ projects, modules }) => {
       document.getElementById('loadingState').classList.add('hidden');
+      allProjects = projects;
       allModules = modules;
-      renderHero(meta, modules);
-      renderGrid();
+      if (currentYear === null || !availableYears().includes(currentYear)) {
+        currentYear = pickDefaultYear();
+      }
+      renderYearTabs();
+      renderForYear();
       if (!bound) {
         bindFilters();
         bindModal();
@@ -25,20 +31,90 @@ function init() {
   );
 }
 
+function availableYears() {
+  const years = new Set();
+  allProjects.forEach(p => {
+    const y = projectYear(p);
+    if (y) years.add(y);
+  });
+  return Array.from(years).sort((a, b) => a - b);
+}
+
+function pickDefaultYear() {
+  const years = availableYears();
+  if (!years.length) return null;
+  const thisYear = new Date().getFullYear();
+  return years.includes(thisYear) ? thisYear : years[0];
+}
+
+function renderYearTabs() {
+  const bar = document.getElementById('yearTabBar');
+  const years = availableYears();
+
+  if (!years.length) {
+    bar.innerHTML = '';
+    return;
+  }
+
+  bar.innerHTML = years.map(y => `
+    <button data-year="${y}" class="year-tab-btn px-3 py-1.5 border-2 border-black text-xs font-medium ${y === currentYear ? 'bg-black text-white' : 'bg-white text-black hover:bg-black hover:text-white'}">${y}</button>
+  `).join('');
+
+  bar.querySelectorAll('.year-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentYear = Number(btn.dataset.year);
+      renderYearTabs();
+      renderForYear();
+    });
+  });
+}
+
+function projectsForYear(year) {
+  return allProjects.filter(p => projectYear(p) === year);
+}
+
+function modulesForYear(year) {
+  const ids = new Set(projectsForYear(year).map(p => p.id));
+  return allModules.filter(m => ids.has(m.projectId));
+}
+
+// Gabungkan info beberapa proyek (jika ada lebih dari satu di tahun yang sama) jadi satu ringkasan hero
+function aggregateMeta(projects) {
+  if (!projects.length) return { project: '', startDate: '', deadline: '', lastUpdated: '' };
+  const starts = projects.map(p => p.startDate).filter(Boolean).sort();
+  const deadlines = projects.map(p => p.deadline).filter(Boolean).sort();
+  const updates = projects.map(p => p.lastUpdated).filter(Boolean).sort();
+  return {
+    project: projects.map(p => p.project).filter(Boolean).join(' & '),
+    startDate: starts[0] || '',
+    deadline: deadlines[deadlines.length - 1] || '',
+    lastUpdated: updates[updates.length - 1] || ''
+  };
+}
+
+function renderForYear() {
+  const modules = currentYear === null ? [] : modulesForYear(currentYear);
+  const meta = currentYear === null ? aggregateMeta([]) : aggregateMeta(projectsForYear(currentYear));
+  currentYearModules = modules;
+  renderHero(meta, modules);
+  renderGrid();
+}
+
+let currentYearModules = [];
+
 function renderHero(meta, modules) {
   const today = todayIso();
-  const daysLeft = Math.max(0, daysBetween(today, meta.deadline));
-  document.getElementById('daysLeft').textContent = daysLeft;
+  const daysLeft = meta.deadline ? Math.max(0, daysBetween(today, meta.deadline)) : 0;
+  document.getElementById('daysLeft').textContent = meta.deadline ? daysLeft : '—';
   document.getElementById('deadlineText').textContent = formatDate(meta.deadline);
   document.getElementById('daysLeftDeadlineText').textContent = formatDate(meta.deadline);
   document.getElementById('progressPct').textContent = calcProgress(modules) + '%';
-  document.getElementById('lastUpdated').textContent = formatDate(meta.lastUpdated);
   document.getElementById('startLabel').textContent = formatDate(meta.startDate);
   document.getElementById('deadlineLabel').textContent = formatDate(meta.deadline);
 
-  const total = Math.max(1, daysBetween(meta.startDate, meta.deadline));
-  const elapsed = Math.min(total, Math.max(0, daysBetween(meta.startDate, today)));
-  const pct = Math.round((elapsed / total) * 100);
+  const total = Math.max(1, daysBetween(meta.startDate || today, meta.deadline || today));
+  const elapsed = Math.min(total, Math.max(0, daysBetween(meta.startDate || today, today)));
+  const pct = meta.startDate && meta.deadline ? Math.round((elapsed / total) * 100) : 0;
   document.getElementById('dateProgressBar').style.width = pct + '%';
 
   document.getElementById('totalModules').textContent = modules.length;
@@ -49,8 +125,8 @@ function renderGrid() {
   const grid = document.getElementById('moduleGrid');
   const empty = document.getElementById('emptyState');
   const filtered = currentFilter === 'semua'
-    ? allModules
-    : allModules.filter(m => m.status === currentFilter);
+    ? currentYearModules
+    : currentYearModules.filter(m => m.status === currentFilter);
 
   if (!filtered.length) {
     grid.innerHTML = '';

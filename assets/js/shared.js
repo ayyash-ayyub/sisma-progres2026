@@ -101,3 +101,10 @@ function calcProgress(modules) {
 function uid(prefix = 'm') {
   return prefix + Math.random().toString(36).slice(2, 9);
 }
+
+// Tahun proyek diambil dari tanggal mulai (fallback ke batas akhir)
+function projectYear(project) {
+  const iso = (project && (project.startDate || project.deadline)) || '';
+  const year = parseInt(iso.slice(0, 4), 10);
+  return Number.isNaN(year) ? null : year;
+}

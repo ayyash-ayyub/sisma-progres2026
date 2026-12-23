@@ -1,14 +1,17 @@
 {
-  "meta": {
-    "project": "SISMA",
-    "description": "progres pengembangan modul Aplikasi SISMA",
-    "startDate": "2026-08-01",
-    "deadline": "2026-12-31",
-    "lastUpdated": "2026-08-19"
-  },
+  "projects": [
+    {
+      "id": "p2026",
+      "project": "SISMA",
+      "startDate": "2026-08-01",
+      "deadline": "2026-12-31",
+      "lastUpdated": "2026-08-19"
+    }
+  ],
   "modules": [
     {
       "id": "m1",
+      "projectId": "p2026",
       "name": "KP4 & BPJS",
       "status": "sedang",
       "dueDate": "2026-08-16",
@@ -18,6 +21,7 @@
     },
     {
       "id": "m2",
+      "projectId": "p2026",
       "name": "MinIO Object Storage",
       "status": "belum_mulai",
       "dueDate": "2026-08-09",
@@ -46,6 +50,7 @@
     },
     {
       "id": "m3",
+      "projectId": "p2026",
       "name": "Kontrak PUTPK",
       "status": "belum_mulai",
       "dueDate": "",
@@ -55,6 +60,7 @@
     },
     {
       "id": "m4",
+      "projectId": "p2026",
       "name": "Kenaikan Gaji Berkala",
       "status": "belum_mulai",
       "dueDate": "",
@@ -64,6 +70,7 @@
     },
     {
       "id": "m5",
+      "projectId": "p2026",
       "name": "Cuti Digital",
       "status": "belum_mulai",
       "dueDate": "",
@@ -73,6 +80,7 @@
     },
     {
       "id": "m6",
+      "projectId": "p2026",
       "name": "Integrasi Remunerasi Expenditure",
       "status": "belum_mulai",
       "dueDate": "",
@@ -82,6 +90,7 @@
     },
     {
       "id": "m7",
+      "projectId": "p2026",
       "name": "Kenaikan Pangkat",
       "status": "belum_mulai",
       "dueDate": "",
@@ -91,6 +100,7 @@
     },
     {
       "id": "m8",
+      "projectId": "p2026",
       "name": "Ujian Dinas",
       "status": "belum_mulai",
       "dueDate": "",
@@ -100,6 +110,7 @@
     },
     {
       "id": "m9",
+      "projectId": "p2026",
       "name": "Penyesuaian Ijazah",
       "status": "belum_mulai",
       "dueDate": "",
@@ -109,6 +120,7 @@
     },
     {
       "id": "m10",
+      "projectId": "p2026",
       "name": "PAK",
       "status": "belum_mulai",
       "dueDate": "",
@@ -118,6 +130,7 @@
     },
     {
       "id": "m11",
+      "projectId": "p2026",
       "name": "Konversi Nilai SK/Panutan",
       "status": "belum_mulai",
       "dueDate": "",
@@ -127,6 +140,7 @@
     },
     {
       "id": "m12",
+      "projectId": "p2026",
       "name": "API External",
       "status": "belum_mulai",
       "dueDate": "",

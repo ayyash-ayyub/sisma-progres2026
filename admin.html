@@ -49,32 +49,48 @@
       <!-- Toolbar -->
       <div class="flex flex-wrap gap-2 mb-8">
         <button id="btnReload" class="px-3 py-2 border-2 border-black text-sm font-medium bg-white hover:bg-black hover:text-white">Muat ulang dari Firestore</button>
-        <button id="btnAdd" class="px-3 py-2 border-2 border-black text-sm font-medium bg-white hover:bg-black hover:text-white">+ Tambah Modul</button>
+        <button id="btnAddProject" class="px-3 py-2 border-2 border-black text-sm font-medium bg-white hover:bg-black hover:text-white">+ Tambah Proyek</button>
         <button id="btnExport" class="px-3 py-2 border-2 border-black text-sm font-medium bg-black text-white hover:bg-white hover:text-black ml-auto">Export data.json</button>
       </div>
 
-      <!-- Meta info -->
-      <section class="bg-white border-2 border-black p-4 sm:p-5 mb-8">
-        <h2 class="font-display font-600 text-sm text-black uppercase tracking-wide mb-3">Informasi Proyek</h2>
-        <div class="grid sm:grid-cols-3 gap-3">
-          <label class="text-xs text-slate-600">Nama proyek
-            <input id="metaProject" class="mt-1 w-full text-sm" />
-          </label>
-          <label class="text-xs text-slate-600">Mulai
-            <input id="metaStart" type="date" class="mt-1 w-full text-sm font-mono" />
-          </label>
-          <label class="text-xs text-slate-600">Batas akhir
-            <input id="metaDeadline" type="date" class="mt-1 w-full text-sm font-mono" />
-          </label>
-        </div>
-      </section>
-
-      <!-- Modules list -->
-      <div id="moduleList" class="space-y-4"></div>
+      <!-- Projects list (tiap proyek punya info + modul sendiri) -->
+      <div id="projectList" class="space-y-8"></div>
 
       <p id="statusMsg" class="text-xs font-mono text-black mt-4 h-4"></p>
     </div>
   </div>
+
+<!-- Project template -->
+<template id="projectTemplate">
+  <section class="project-block bg-white border-2 border-black p-4 sm:p-5">
+    <div class="flex items-start justify-between gap-4 mb-3">
+      <h2 class="font-display font-600 text-sm text-black uppercase tracking-wide">
+        Informasi Proyek <span data-field="yearBadge" class="ml-1 font-mono text-[11px] px-2 py-0.5 bg-black text-white align-middle"></span>
+      </h2>
+      <button data-action="delete-project" class="text-xs font-medium border-2 border-black px-2 py-1 bg-white hover:bg-black hover:text-white shrink-0">Hapus Proyek</button>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-3 mb-5">
+      <label class="text-xs text-slate-600">Nama proyek
+        <input data-field="project" class="mt-1 w-full text-sm" />
+      </label>
+      <label class="text-xs text-slate-600">Mulai
+        <input data-field="startDate" type="date" class="mt-1 w-full text-sm font-mono" />
+      </label>
+      <label class="text-xs text-slate-600">Batas akhir
+        <input data-field="deadline" type="date" class="mt-1 w-full text-sm font-mono" />
+      </label>
+    </div>
+
+    <div class="border-t-2 border-black pt-3">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-xs font-medium text-black uppercase tracking-wide">Modul proyek ini</h3>
+        <button data-action="add-module" class="text-xs font-medium border-2 border-black px-2 py-1 bg-white hover:bg-black hover:text-white">+ Tambah Modul</button>
+      </div>
+      <div data-field="moduleList" class="space-y-4"></div>
+      <p data-field="moduleEmpty" class="text-xs text-slate-500 py-2 hidden">Belum ada modul pada proyek ini.</p>
+    </div>
+  </section>
+</template>
 
 <!-- Card template -->
 <template id="cardTemplate">

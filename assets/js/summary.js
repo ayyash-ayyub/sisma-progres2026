@@ -47,12 +47,22 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+// Timeline menggabungkan seluruh proyek (semua tahun) jadi satu rentang tanggal
+function aggregateMeta(projects) {
+  const starts = projects.map(p => p.startDate).filter(Boolean).sort();
+  const deadlines = projects.map(p => p.deadline).filter(Boolean).sort();
+  return {
+    startDate: starts[0] || todayIso(),
+    deadline: deadlines[deadlines.length - 1] || todayIso()
+  };
+}
+
 function init() {
   subscribeToData(
-    ({ meta, modules }) => {
+    ({ projects, modules }) => {
       document.getElementById('loadingState').classList.add('hidden');
       document.getElementById('timelineWrap').classList.remove('hidden');
-      renderTimeline(meta, modules);
+      renderTimeline(aggregateMeta(projects), modules);
     },
     () => {
       document.getElementById('loadingState').classList.add('hidden');

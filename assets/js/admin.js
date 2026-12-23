@@ -2,7 +2,7 @@ import { auth } from './firebase-config.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, signOut
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-import { fetchAllData, saveMeta, saveModule, deleteModule } from './data-service.js';
+import { fetchAllData, saveProject, deleteProject, saveModule, deleteModule } from './data-service.js';
 
 let draft = null;
 
@@ -20,33 +20,102 @@ async function loadData() {
   try {
     draft = await fetchAllData();
   } catch (e) {
-    draft = { meta: { project: 'SISMA', startDate: todayIso(), deadline: '2026-12-31', lastUpdated: todayIso() }, modules: [] };
+    draft = {
+      projects: [{ id: uid('p'), project: 'SISMA', startDate: todayIso(), deadline: '2026-12-31', lastUpdated: todayIso() }],
+      modules: []
+    };
   }
-  renderMeta();
-  renderModules();
+  renderProjects();
 }
 
-function renderMeta() {
-  document.getElementById('metaProject').value = draft.meta.project || '';
-  document.getElementById('metaStart').value = draft.meta.startDate || '';
-  document.getElementById('metaDeadline').value = draft.meta.deadline || '';
+function nextDefaultProjectYear() {
+  const years = draft.projects.map(projectYear).filter(Boolean);
+  const base = years.length ? Math.max(...years) : new Date().getFullYear();
+  return base + 1;
 }
 
-function setupMetaBindings() {
-  ['metaProject', 'metaStart', 'metaDeadline'].forEach(id => {
-    document.getElementById(id).addEventListener('change', () => {
-      draft.meta.project = document.getElementById('metaProject').value;
-      draft.meta.startDate = document.getElementById('metaStart').value;
-      draft.meta.deadline = document.getElementById('metaDeadline').value;
-      persistMeta();
+function renderProjects() {
+  const list = document.getElementById('projectList');
+  list.innerHTML = '';
+  draft.projects.forEach(proj => list.appendChild(buildProjectBlock(proj)));
+}
+
+function buildProjectBlock(proj) {
+  const tpl = document.getElementById('projectTemplate');
+  const node = tpl.content.firstElementChild.cloneNode(true);
+  node.dataset.id = proj.id;
+
+  const yearBadge = node.querySelector('[data-field="yearBadge"]');
+  const projectInput = node.querySelector('[data-field="project"]');
+  const startInput = node.querySelector('[data-field="startDate"]');
+  const deadlineInput = node.querySelector('[data-field="deadline"]');
+
+  function refreshBadge() {
+    const year = projectYear(proj);
+    yearBadge.textContent = year || '—';
+  }
+
+  projectInput.value = proj.project || '';
+  startInput.value = proj.startDate || '';
+  deadlineInput.value = proj.deadline || '';
+  refreshBadge();
+
+  [['project', projectInput], ['startDate', startInput], ['deadline', deadlineInput]].forEach(([field, el]) => {
+    el.addEventListener('change', () => {
+      proj[field] = el.value;
+      refreshBadge();
+      persistProject(proj);
     });
   });
-}
 
-function renderModules() {
-  const list = document.getElementById('moduleList');
-  list.innerHTML = '';
-  draft.modules.forEach(mod => list.appendChild(buildCard(mod)));
+  node.querySelector('[data-action="delete-project"]').addEventListener('click', async () => {
+    const moduleCount = draft.modules.filter(m => m.projectId === proj.id).length;
+    const warn = moduleCount
+      ? `Hapus proyek "${proj.project || '(tanpa nama)'}" beserta ${moduleCount} modul di dalamnya?`
+      : `Hapus proyek "${proj.project || '(tanpa nama)'}"?`;
+    if (!confirm(warn)) return;
+    try {
+      const orphanModules = draft.modules.filter(m => m.projectId === proj.id);
+      await Promise.all(orphanModules.map(m => deleteModule(m.id)));
+      await deleteProject(proj.id);
+      draft.modules = draft.modules.filter(m => m.projectId !== proj.id);
+      draft.projects = draft.projects.filter(p => p.id !== proj.id);
+      renderProjects();
+      flashStatus('Proyek dihapus ✓');
+    } catch (e) {
+      flashStatus('Gagal menghapus — cek koneksi');
+    }
+  });
+
+  const moduleList = node.querySelector('[data-field="moduleList"]');
+  const moduleEmpty = node.querySelector('[data-field="moduleEmpty"]');
+
+  function refreshModules() {
+    moduleList.innerHTML = '';
+    const mods = draft.modules.filter(m => m.projectId === proj.id);
+    mods.forEach(mod => moduleList.appendChild(buildCard(mod)));
+    moduleEmpty.classList.toggle('hidden', mods.length > 0);
+  }
+  refreshModules();
+
+  node.querySelector('[data-action="add-module"]').addEventListener('click', () => {
+    const mod = {
+      id: uid(),
+      projectId: proj.id,
+      name: 'Modul Baru',
+      features: [],
+      status: 'belum_mulai',
+      dueDate: proj.deadline || todayIso(),
+      note: '',
+      updatedAt: todayIso()
+    };
+    draft.modules.push(mod);
+    persistModule(mod);
+    refreshModules();
+  });
+
+  node._refreshModules = refreshModules;
+  return node;
 }
 
 function buildCard(mod) {
@@ -71,7 +140,7 @@ function buildCard(mod) {
     try {
       await deleteModule(mod.id);
       draft.modules = draft.modules.filter(m => m.id !== mod.id);
-      renderModules();
+      renderProjects();
       flashStatus('Modul dihapus ✓');
     } catch (e) {
       flashStatus('Gagal menghapus — cek koneksi');
@@ -146,10 +215,10 @@ async function persistModule(mod) {
   }
 }
 
-async function persistMeta() {
-  draft.meta.lastUpdated = todayIso();
+async function persistProject(proj) {
+  proj.lastUpdated = todayIso();
   try {
-    await saveMeta(draft.meta);
+    await saveProject(proj);
     flashStatus('Tersimpan ✓');
   } catch (e) {
     flashStatus('Gagal menyimpan — cek koneksi');
@@ -164,19 +233,18 @@ function flashStatus(text) {
 }
 
 function setupToolbar() {
-  document.getElementById('btnAdd').addEventListener('click', () => {
-    const mod = {
-      id: uid(),
-      name: 'Modul Baru',
-      features: [],
-      status: 'belum_mulai',
-      dueDate: draft.meta.deadline || todayIso(),
-      note: '',
-      updatedAt: todayIso()
+  document.getElementById('btnAddProject').addEventListener('click', () => {
+    const year = nextDefaultProjectYear();
+    const proj = {
+      id: uid('p'),
+      project: 'Proyek Baru',
+      startDate: `${year}-01-01`,
+      deadline: `${year}-12-31`,
+      lastUpdated: todayIso()
     };
-    draft.modules.push(mod);
-    persistModule(mod);
-    renderModules();
+    draft.projects.push(proj);
+    persistProject(proj);
+    renderProjects();
   });
 
   document.getElementById('btnExport').addEventListener('click', () => {
@@ -220,7 +288,6 @@ onAuthStateChanged(auth, async (user) => {
     showAdmin();
     await loadData();
     if (!bound) {
-      setupMetaBindings();
       setupToolbar();
       bound = true;
     }
