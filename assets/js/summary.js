@@ -47,7 +47,7 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-// Timeline menggabungkan seluruh proyek (semua tahun) jadi satu rentang tanggal
+// Gabungkan info beberapa proyek (jika ada lebih dari satu di tahun yang sama) jadi satu rentang tanggal
 function aggregateMeta(projects) {
   const starts = projects.map(p => p.startDate).filter(Boolean).sort();
   const deadlines = projects.map(p => p.deadline).filter(Boolean).sort();
@@ -57,12 +57,75 @@ function aggregateMeta(projects) {
   };
 }
 
+let allProjects = [];
+let allModules = [];
+let currentYear = null;
+
+function availableYears() {
+  const years = new Set();
+  allProjects.forEach(p => {
+    const y = projectYear(p);
+    if (y) years.add(y);
+  });
+  return Array.from(years).sort((a, b) => a - b);
+}
+
+function pickDefaultYear() {
+  const years = availableYears();
+  if (!years.length) return null;
+  const thisYear = new Date().getFullYear();
+  return years.includes(thisYear) ? thisYear : years[0];
+}
+
+function renderYearTabs() {
+  const bar = document.getElementById('yearTabBar');
+  const years = availableYears();
+
+  if (!years.length) {
+    bar.innerHTML = '';
+    return;
+  }
+
+  bar.innerHTML = years.map(y => `
+    <button data-year="${y}" class="year-tab-btn px-3 py-1.5 border-2 border-black text-xs font-medium ${y === currentYear ? 'bg-black text-white' : 'bg-white text-black hover:bg-black hover:text-white'}">${y}</button>
+  `).join('');
+
+  bar.querySelectorAll('.year-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentYear = Number(btn.dataset.year);
+      renderYearTabs();
+      renderForYear();
+    });
+  });
+}
+
+function projectsForYear(year) {
+  return allProjects.filter(p => projectYear(p) === year);
+}
+
+function modulesForYear(year) {
+  const ids = new Set(projectsForYear(year).map(p => p.id));
+  return allModules.filter(m => ids.has(m.projectId));
+}
+
+function renderForYear() {
+  const projects = currentYear === null ? [] : projectsForYear(currentYear);
+  const modules = currentYear === null ? [] : modulesForYear(currentYear);
+  renderTimeline(aggregateMeta(projects), modules);
+}
+
 function init() {
   subscribeToData(
     ({ projects, modules }) => {
       document.getElementById('loadingState').classList.add('hidden');
       document.getElementById('timelineWrap').classList.remove('hidden');
-      renderTimeline(aggregateMeta(projects), modules);
+      allProjects = projects;
+      allModules = modules;
+      if (currentYear === null || !availableYears().includes(currentYear)) {
+        currentYear = pickDefaultYear();
+      }
+      renderYearTabs();
+      renderForYear();
     },
     () => {
       document.getElementById('loadingState').classList.add('hidden');
