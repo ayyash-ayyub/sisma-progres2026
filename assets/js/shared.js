@@ -5,6 +5,12 @@ const STATUS_META = {
     badge: 'bg-white text-red-600 border-2 border-black font-bold',
     order: -1
   },
+  ditunda_tahun_depan: {
+    label: 'Ditunda ke Tahun Depan',
+    dot: 'bg-amber-500',
+    badge: 'bg-white text-amber-700 border-2 border-black font-bold',
+    order: -1
+  },
   selesai: {
     label: 'Selesai',
     dot: 'bg-black',
@@ -82,7 +88,8 @@ function todayIso() {
 
 function calcModuleProgress(mod) {
   if (mod.status === 'bispro_tidak_lengkap') return 0;
-  const features = mod.features || [];
+  // Fitur yang ditunda ke tahun depan bukan lagi target tahun ini — dikeluarkan dari rata-rata progres modul
+  const features = (mod.features || []).filter(f => f.status !== 'ditunda_tahun_depan');
   const fromFeatures = features.length
     ? Math.round((features.reduce((total, f) => total + featureWeight(f.status), 0) / features.length) * 100)
     : 0;
