@@ -30,8 +30,13 @@ export async function fetchAllData() {
     const legacySnap = await getDoc(doc(db, 'config', 'meta'));
     const legacyMeta = legacySnap.exists() ? legacySnap.data() : null;
     projects = withFallbackProjects([], legacyMeta);
-    // Migrasi satu kali: simpan proyek legacy supaya tidak hilang setelah refresh.
-    await setDoc(doc(db, 'projects', projects[0].id), projects[0]);
+    try {
+      // Migrasi satu kali: simpan proyek legacy supaya tidak hilang setelah refresh.
+      await setDoc(doc(db, 'projects', projects[0].id), projects[0]);
+    } catch (e) {
+      // Gagal menulis (mis. rule Firestore belum mengizinkan koleksi "projects")
+      // jangan sampai modul yang sudah berhasil diambil ikut hilang dari tampilan.
+    }
   }
 
   return { projects, modules: withFallbackModules(modules, projects[0].id) };
